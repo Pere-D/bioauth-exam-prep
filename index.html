@@ -210,47 +210,79 @@ function renderStart(){
 
 /* ---------- MC and T/F trainers ---------- */
 function trainer(k,area,dots,poolSel){
-  const all=D[k];let list=all.slice(),i=0,answered=null;
+  /* A run = one pass through a list. Results of the current run are kept in S.run[k] (also across reloads).
+     When a run ends, every question answered wrong in it is asked again in a new round, until all are right. */
+  const all=D[k],byId=Object.fromEntries(all.map(q=>[q.id,q]));
+  S.run=S.run||{};
+  let R=S.run[k],answered=null,finished=false;
+  const list=()=>R.ids.map(id=>byId[id]).filter(Boolean);
   function build(){
-    const v=$(poolSel).value;
-    if(v==='shuf')list=shuffle(all);else if(v==='new')list=all.filter(q=>!S.a[q.id]);else if(v==='wrong')list=all.filter(q=>S.a[q.id]&&!S.a[q.id].ok);else list=all.slice();
-    i=0;show();
+    const v=$(poolSel).value;let l;
+    if(v==='shuf')l=shuffle(all);else if(v==='new')l=all.filter(q=>!S.a[q.id]);else if(v==='wrong')l=all.filter(q=>S.a[q.id]&&!S.a[q.id].ok);else l=all.slice();
+    R=S.run[k]={pool:v,ids:l.map(q=>q.id),i:0,res:{},round:1,first:l.length};save();show();
   }
   function drawDots(){
-    $(dots).innerHTML=list.map((q,j)=>{const a=S.a[q.id];return `<button class="dotb ${a?(a.ok?'ok':'bad'):''} ${j===i?'cur':''}" data-j="${j}" aria-label="${q.id}">${q.id}</button>`}).join('');
+    const L2=list();
+    $(dots).innerHTML=finished?'':L2.map((q,j)=>{const r=R.res[q.id];return `<button class="dotb ${r===undefined?'':(r?'ok':'bad')} ${j===R.i?'cur':''}" data-j="${j}" aria-label="${q.id}">${q.id}</button>`}).join('');
   }
   function show(){
-    answered=null;
-    if(!list.length){$(area).innerHTML=`<div class="q"><p class="qtext">Nothing here.</p><p class="note">${$(poolSel).value==='wrong'?'No wrong answers left. Well done.':'All questions answered. Pick another set above.'}</p></div>`;$(dots).innerHTML='';return}
-    const q=list[i];
+    answered=null;finished=false;const L2=list();
+    if(!L2.length){$(area).innerHTML=`<div class="q"><p class="qtext">Nothing here.</p><p class="note">${$(poolSel).value==='wrong'?'No wrong answers left. Well done.':'All questions answered. Pick another set above.'}</p></div>`;$(dots).innerHTML='';return}
+    R.i=Math.max(0,Math.min(L2.length-1,R.i));
+    const q=L2[R.i],prev=R.res[q.id];
     const opts=k==='A'?`<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-a="${j}"><span class="k">${L[j].toUpperCase()}</span><span>${fmt(o)}</span><span class="res"></span></button>`).join('')}</div>`
       :`<div class="tf"><button class="opt" data-a="0"><span>False</span></button><button class="opt" data-a="1"><span>True</span></button></div>`;
-    $(area).innerHTML=`<div class="q"><div class="qmeta"><span class="tag">${q.id}</span><span>Question ${i+1} of ${list.length}</span></div><p class="qtext">${fmt(q.q)}</p>${opts}<div class="fb"></div><div class="row sp" style="margin-top:14px"><button class="btn ghost sm" data-nav="-1" ${i?'':'disabled'}>Back</button><button class="btn sm" data-nav="1">${i<list.length-1?'Next':'Finish'}</button></div></div>`;
+    const done=L2.filter(x=>R.res[x.id]!==undefined).length;
+    const rtag=R.round>1?`<span class="tag" style="border-color:var(--bad);color:var(--bad)">Retry round ${R.round}</span>`:'';
+    $(area).innerHTML=`${R.round>1?`<p class="note" style="margin:0 0 10px">Round ${R.round}: the ${L2.length} question${L2.length>1?'s':''} you got wrong in the last round. This repeats until everything is right.</p>`:''}<div class="q"><div class="qmeta"><span class="tag">${q.id}</span>${rtag}<span>Question ${R.i+1} of ${L2.length}</span><span style="margin-left:auto">${done} answered</span></div><p class="qtext">${fmt(q.q)}</p>${opts}<div class="fb"></div><div class="row sp" style="margin-top:14px"><button class="btn ghost sm" data-nav="-1" ${R.i?'':'disabled'}>Back</button><button class="btn sm" data-nav="1">${R.i<L2.length-1?'Next':'Finish round'}</button></div></div>`;
+    if(prev!==undefined)reveal(q,R.ans&&R.ans[q.id]);
     drawDots();
   }
-  function answer(j){
-    if(answered!==null)return;const q=list[i];answered=j;
-    const correct=k==='A'?q.c:(q.c?1:0),ok=j===correct;
-    const prev=S.a[q.id]||{n:0};S.a[q.id]={ok,n:prev.n+1};save();
+  function reveal(q,j){
+    const correct=k==='A'?q.c:(q.c?1:0),ok=j===correct;answered=j;
     $(area).querySelectorAll('.opt').forEach(b=>{const a=+b.dataset.a;b.disabled=true;if(a===correct){b.classList.add('ok');const r=$('.res',b);if(r)r.textContent='correct'}else if(a===j){b.classList.add('bad');const r=$('.res',b);if(r)r.textContent='your answer'}});
     const right=k==='A'?L[correct]+')':(q.c?'True':'False');
     $('.fb',$(area)).innerHTML=`<div class="expl"><span class="verdict ${ok?'ok':'bad'}">${ok?'Correct.':'Not quite. Answer: '+right}</span>${q.x?' '+fmt(q.x):''}</div>`;
-    drawDots();renderStart();
   }
+  function answer(j){
+    if(answered!==null||finished)return;const q=list()[R.i];if(!q)return;
+    const correct=k==='A'?q.c:(q.c?1:0),ok=j===correct;
+    const prev=S.a[q.id]||{n:0};S.a[q.id]={ok,n:prev.n+1};
+    R.res[q.id]=ok;R.ans=R.ans||{};R.ans[q.id]=j;save();
+    reveal(q,j);drawDots();renderStart();
+  }
+  function finish(){
+    const L2=list(),wrong=L2.filter(q=>R.res[q.id]===false),skipped=L2.filter(q=>R.res[q.id]===undefined),okn=L2.length-wrong.length-skipped.length;
+    finished=true;answered=null;
+    const head=R.round===1?`Run finished: ${okn} of ${L2.length} correct.`:`Round ${R.round} finished: ${okn} of ${L2.length} correct.`;
+    if(wrong.length){
+      $(area).innerHTML=`<div class="q"><p class="qtext">${head}</p><p>${wrong.length} wrong: ${wrong.map(q=>q.id).join(', ')}. These come again now, shuffled, until you have them all right.${skipped.length?` ${skipped.length} skipped question${skipped.length>1?'s are':' is'} not included.`:''}</p><div class="row" style="margin-top:12px"><button class="btn" data-retry>Repeat the ${wrong.length} wrong now <kbd style="border-color:currentColor">Enter</kbd></button><button class="btn ghost" data-restart="shuf">Start a new run</button></div></div>`;
+      R.next=wrong.map(q=>q.id);
+    }else{
+      $(area).innerHTML=`<div class="q"><p class="qtext">${head}</p><p class="verdict ok">${R.round>1?`All wrong ones fixed after ${R.round} rounds.`:'Everything right in the first round.'}${skipped.length?` (${skipped.length} skipped.)`:''}</p><div class="row" style="margin-top:12px"><button class="btn" data-restart="shuf">New run, shuffled</button><button class="btn ghost" data-restart="all">New run in order</button>${skipped.length?`<button class="btn ghost" data-skipped>Answer the ${skipped.length} skipped</button>`:''}</div></div>`;
+      R.next=null;R.skipped=skipped.map(q=>q.id);
+    }
+    R.done=true;save();$(dots).innerHTML='';
+  }
+  function retry(ids){R=S.run[k]={pool:R.pool,ids:shuffle(ids),i:0,res:{},ans:{},round:R.round+1,first:R.first};save();show();window.scrollTo(0,0)}
   function go(d){
-    if(d>0&&i===list.length-1){const g=list.filter(q=>S.a[q.id]).length,okn=list.filter(q=>S.a[q.id]&&S.a[q.id].ok).length;$(area).innerHTML=`<div class="q"><p class="qtext">Done: ${okn} of ${list.length} correct (latest answers).</p><div class="row" style="margin-top:12px"><button class="btn" data-restart="wrong">Repeat the wrong ones</button><button class="btn ghost" data-restart="shuf">Start again shuffled</button></div></div>`;return}
-    i=Math.max(0,Math.min(list.length-1,i+d));show();
+    if(d>0&&R.i===list().length-1)return finish();
+    R.i=Math.max(0,Math.min(list().length-1,R.i+d));save();show();
   }
-  $(area).addEventListener('click',e=>{const o=e.target.closest('.opt');if(o)return answer(+o.dataset.a);const n=e.target.closest('[data-nav]');if(n)return go(+n.dataset.nav);const r=e.target.closest('[data-restart]');if(r){$(poolSel).value=r.dataset.restart;build()}});
-  $(dots).addEventListener('click',e=>{const b=e.target.closest('.dotb');if(b){i=+b.dataset.j;show()}});
+  $(area).addEventListener('click',e=>{const o=e.target.closest('.opt');if(o)return answer(+o.dataset.a);const n=e.target.closest('[data-nav]');if(n)return go(+n.dataset.nav);
+    if(e.target.closest('[data-retry]'))return retry(R.next);
+    if(e.target.closest('[data-skipped]'))return retry(R.skipped);
+    const r=e.target.closest('[data-restart]');if(r){$(poolSel).value=r.dataset.restart;build()}});
+  $(dots).addEventListener('click',e=>{const b=e.target.closest('.dotb');if(b){R.i=+b.dataset.j;save();show()}});
   $(poolSel).addEventListener('change',build);
-  build();
+  if(R&&R.ids&&R.ids.length){if([...$(poolSel).options].some(o=>o.value===R.pool))$(poolSel).value=R.pool;R.done?(show(),finish()):show()}else build();
   return{key(e){
-    if(e.target.closest('input,select,textarea'))return;
-    if(k==='A'){const j=L.indexOf(e.key.toLowerCase());if(j>=0&&j<4&&list.length){answer(j);return true}}
+    if(e.target.closest('input,select,textarea'))return;if(e.key==='Enter'&&e.target.closest('button'))return;
+    if(finished){if(e.key==='Enter'&&R.next){retry(R.next);return true}return}
+    if(k==='A'){const j=L.indexOf(e.key.toLowerCase());if(j>=0&&j<4&&list().length){answer(j);return true}}
     else{if(e.key==='ArrowLeft'){answer(0);return true}if(e.key==='ArrowRight'){answer(1);return true}}
     if(e.key==='Enter'&&answered!==null){go(1);return true}
-  },refresh:show};
+  },refresh:show,startWith(ids){if(!ids.length)return;R=S.run[k]={pool:'custom',ids:shuffle(ids),i:0,res:{},ans:{},round:1,first:ids.length};save();show()}};
 }
 
 /* ---------- flashcard lists (C to F) ---------- */
@@ -301,11 +333,13 @@ function examFinish(){
     S.a[q.id]={ok:good,n:((S.a[q.id]||{}).n||0)+1};
     const show=v=>v===undefined?'none':isA?L[v]+') '+fmt(q.o[v]):(v?'True':'False');
     return `<div class="q" style="margin-top:12px;border-left:6px solid ${good?'var(--ok)':'var(--bad)'}"><div class="qmeta"><span class="tag">${q.id}</span><span class="verdict ${good?'ok':'bad'}">${good?'correct':'wrong'}</span></div><p class="qtext" style="font-size:17px">${fmt(q.q)}</p><p>Your answer: ${show(a)}${good?'':'<br>Correct: <b>'+show(c)+'</b>'}</p>${q.x?`<p class="note">${fmt(q.x)}</p>`:''}</div>`}).join('');
+  const wl=ex.qs.filter(q=>{const c=q.id[0]==='A'?q.c:(q.c?1:0);return ex.ans[q.id]!==c}),wa=wl.filter(q=>q.id[0]==='A').length,wb=wl.length-wa;
   const p=ok/ex.qs.length;S.sim.push({d:Date.now(),n:ex.qs.length,p});save();renderStart();
-  $('#exarea').innerHTML=`<div class="card"><div class="row sp"><div><span class="score">${ok}/${ex.qs.length}</span><p class="note">${Math.round(100*p)}% correct</p></div><button class="btn" id="exagain">New simulation</button></div><div class="meter" style="margin-top:12px"><i style="width:${100*p}%;background:var(--ok)"></i></div></div><h3 style="margin-top:24px">Review</h3>${rows}`;
+  $('#exarea').innerHTML=`<div class="card"><div class="row sp"><div><span class="score">${ok}/${ex.qs.length}</span><p class="note">${Math.round(100*p)}% correct</p></div><button class="btn" id="exagain">New simulation</button></div><div class="meter" style="margin-top:12px"><i style="width:${100*p}%;background:var(--ok)"></i></div></div>${ok<ex.qs.length?`<div class="row" style="margin-top:14px">${wa?`<button class="btn ghost" data-exwrong="A">Practise the ${wa} wrong multiple choice</button>`:''}${wb?`<button class="btn ghost" data-exwrong="B">Practise the ${wb} wrong true/false</button>`:''}</div>`:''}<h3 style="margin-top:24px">Review</h3>${rows}`;
+  ex.wrong=ex.qs.filter(q=>{const c=q.id[0]==='A'?q.c:(q.c?1:0);return ex.ans[q.id]!==c}).map(q=>q.id);
   $('#exagain').onclick=examSetup;
 }
-$('#exarea').addEventListener('click',e=>{if(!ex.on)return;const o=e.target.closest('.opt');if(o){ex.ans[ex.qs[ex.i].id]=+o.dataset.a;examDraw();return}
+$('#exarea').addEventListener('click',e=>{const w=e.target.closest('[data-exwrong]');if(w){const k=w.dataset.exwrong,ids=ex.wrong.filter(id=>id[0]===k);(k==='A'?mc:tf).startWith(ids);location.hash=k==='A'?'multiple-choice':'true-false';return}if(!ex.on)return;const o=e.target.closest('.opt');if(o){ex.ans[ex.qs[ex.i].id]=+o.dataset.a;examDraw();return}
   const b=e.target.closest('[data-ex]');if(b){const v=b.dataset.ex;if(v==='end'){const open=ex.qs.length-Object.keys(ex.ans).length;if(!open||confirmHand(open))examFinish()}else{ex.i=Math.max(0,Math.min(ex.qs.length-1,ex.i+ +v));examDraw()}return}
   const j=e.target.closest('[data-exj]');if(j){ex.i=+j.dataset.exj;examDraw()}});
 function confirmHand(open){const b=$('[data-ex=end]');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=open+' open. Hand in anyway?';return false}
