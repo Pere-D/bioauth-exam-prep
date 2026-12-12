@@ -189,6 +189,7 @@ const KEY='bioauth-prep-v1';
 let S={a:{},r:{},sim:[]};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let stale=false;addEventListener('storage',e=>{if(e.key===KEY){if(document.hidden)stale=true;else location.reload()}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stale)location.reload()});
 const $=(s,r=document)=>r.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=t=>esc(t).replace(/(\d+|\))\^(\d+(?:\.\d+)?|\([^)]*\))/g,(m,b,e)=>b+'<sup>'+e.replace(/^\((.*)\)$/,'$1')+'</sup>');
@@ -289,23 +290,25 @@ function trainer(k,area,dots,poolSel){
 function cards(k){
   const sec=$('#v-'+k),items=D[k],topics=[...new Set(items.map(q=>q.t).filter(Boolean))];
   $('.ctl',sec).innerHTML=`<div class="row" style="margin-top:14px">${topics.length?`<select data-f="t" aria-label="Topic"><option value="">All topics</option>${topics.map(t=>`<option>${esc(t)}</option>`).join('')}</select>`:''}<select data-f="s" aria-label="Status"><option value="">All questions</option><option value="open">Not rated yet</option><option value="again">To review</option><option value="got">Known</option></select><button class="btn ghost sm" data-all>Show all answers</button></div>`;
-  let showAll=false;
+  S.ui=S.ui||{};const U=S.ui[k]=Object.assign({t:'',s:'',all:false,open:[]},S.ui[k]||{});
+  if($('[data-f=t]',sec)&&topics.includes(U.t))$('[data-f=t]',sec).value=U.t;$('[data-f=s]',sec).value=U.s;
+  let showAll=U.all;if(showAll)$('[data-all]',sec).textContent='Hide all answers';
   function draw(){
-    const t=$('[data-f=t]',sec)?.value||'',s=$('[data-f=s]',sec).value;
+    const t=$('[data-f=t]',sec)?.value||'',s=$('[data-f=s]',sec).value;U.t=t;U.s=s;save();
     const vis=items.filter(q=>(!t||q.t===t)&&(!s||(s==='open'?!S.r[q.id]:S.r[q.id]===s)));
     let lastT=null;
     $('.list',sec).innerHTML=(vis.length?'':`<p class="note" style="margin-top:16px">No questions in this filter.</p>`)+vis.map(q=>{
       const head=q.t&&q.t!==lastT&&!t?`<h3 style="margin-top:26px">${esc(q.t)}</h3>`:'';lastT=q.t;const r=S.r[q.id]||'';
-      return `${head}<div class="fc ${r}" data-id="${q.id}"><div class="qmeta"><span class="tag">${q.id}</span>${r?`<span>${r==='got'?'known':'to review'}</span>`:''}</div><div class="qtext">${fmtH(q.q)}</div><div class="row" style="margin-top:12px"><button class="btn ghost sm" data-show>${showAll?'Hide answer':'Show answer'}</button><button class="btn ghost sm" data-r="got" aria-pressed="${r==='got'}">Knew it</button><button class="btn ghost sm" data-r="again" aria-pressed="${r==='again'}">Review again</button></div><div class="ans ${showAll?'on':''}">${q.h?`<h4>${esc(q.h)}</h4>`:''}${fmtH(q.a)}</div></div>`}).join('');
+      return `${head}<div class="fc ${r}" data-id="${q.id}"><div class="qmeta"><span class="tag">${q.id}</span>${r?`<span>${r==='got'?'known':'to review'}</span>`:''}</div><div class="qtext">${fmtH(q.q)}</div><div class="row" style="margin-top:12px"><button class="btn ghost sm" data-show>${showAll||U.open.includes(q.id)?'Hide answer':'Show answer'}</button><button class="btn ghost sm" data-r="got" aria-pressed="${r==='got'}">Knew it</button><button class="btn ghost sm" data-r="again" aria-pressed="${r==='again'}">Review again</button></div><div class="ans ${showAll||U.open.includes(q.id)?'on':''}">${q.h?`<h4>${esc(q.h)}</h4>`:''}${fmtH(q.a)}</div></div>`}).join('');
   }
   sec.addEventListener('change',e=>{if(e.target.dataset.f)draw()});
   sec.addEventListener('click',e=>{
     const fc=e.target.closest('.fc');
-    if(e.target.closest('[data-all]')){showAll=!showAll;e.target.textContent=showAll?'Hide all answers':'Show all answers';draw();return}
+    if(e.target.closest('[data-all]')){showAll=!showAll;U.all=showAll;if(!showAll)U.open=[];save();e.target.textContent=showAll?'Hide all answers':'Show all answers';draw();return}
     if(!fc)return;
-    if(e.target.closest('[data-show]')){const a=$('.ans',fc);a.classList.toggle('on');e.target.textContent=a.classList.contains('on')?'Hide answer':'Show answer';return}
+    if(e.target.closest('[data-show]')){const a=$('.ans',fc);a.classList.toggle('on');const id=fc.dataset.id;U.open=U.open.filter(x=>x!==id);if(a.classList.contains('on'))U.open.push(id);save();e.target.textContent=a.classList.contains('on')?'Hide answer':'Show answer';return}
     const rb=e.target.closest('[data-r]');if(rb){const id=fc.dataset.id;S.r[id]=S.r[id]===rb.dataset.r?undefined:rb.dataset.r;if(!S.r[id])delete S.r[id];save();
-      const open=$('.ans',fc).classList.contains('on');fc.className='fc '+(S.r[id]||'');fc.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.r[id]));$('.qmeta',fc).innerHTML=`<span class="tag">${id}</span>${S.r[id]?`<span>${S.r[id]==='got'?'known':'to review'}</span>`:''}`;if(!open){$('.ans',fc).classList.add('on');$('[data-show]',fc).textContent='Hide answer'}renderStart()}
+      const open=$('.ans',fc).classList.contains('on');fc.className='fc '+(S.r[id]||'');fc.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===S.r[id]));$('.qmeta',fc).innerHTML=`<span class="tag">${id}</span>${S.r[id]?`<span>${S.r[id]==='got'?'known':'to review'}</span>`:''}`;if(!open){$('.ans',fc).classList.add('on');$('[data-show]',fc).textContent='Hide answer';if(!U.open.includes(id))U.open.push(id);save()}renderStart()}
   });
   draw();return{refresh:draw};
 }
@@ -314,13 +317,17 @@ const fmtH=h=>h.replace(/(\d+|\))\^(\d+(?:\.\d+)?|\([^)<]*\))/g,(m,b,e)=>b+'<sup
 /* ---------- exam simulation ---------- */
 const ex={on:false};
 function examSetup(){
-  clearInterval(ex.t);ex.on=false;
+  clearInterval(ex.t);ex.on=false;delete S.exam;delete S.examLast;save();
   const hist=S.sim.slice(-5).reverse().map(s=>`<tr><td>${new Date(s.d).toLocaleDateString()}</td><td>${s.n} questions</td><td><b>${Math.round(100*s.p)}%</b></td></tr>`).join('');
   $('#exarea').innerHTML=`<div class="card"><div class="row"><label class="note" for="exn">Questions</label><select id="exn"><option value="20">20 (20 min)</option><option value="30" selected>30 (30 min)</option><option value="50">50 (50 min)</option></select><label class="note" for="exmix">Mix</label><select id="exmix"><option value="ab">Multiple choice and true/false</option><option value="a">Only multiple choice</option><option value="b">Only true/false</option></select><button class="btn" id="exgo">Start</button></div><p class="note">One minute per question. Answers are not shown until you hand in. The written parts (C to F) are not part of the simulation, practise them in their tabs.</p></div>${hist?`<div class="card" style="margin-top:16px"><h3>Your last simulations</h3><table><tbody>${hist}</tbody></table></div>`:''}`;
-  $('#exgo').onclick=()=>{const n=+$('#exn').value,m=$('#exmix').value;const pool=m==='a'?D.A:m==='b'?D.B:[...D.A,...D.B];ex.qs=shuffle(pool).slice(0,n);ex.ans={};ex.i=0;ex.end=Date.now()+n*60000;ex.on=true;ex.t=setInterval(tick,1000);examDraw()};
+  $('#exgo').onclick=()=>{const n=+$('#exn').value,m=$('#exmix').value;const pool=m==='a'?D.A:m==='b'?D.B:[...D.A,...D.B];ex.qs=shuffle(pool).slice(0,n);ex.ans={};ex.i=0;ex.end=Date.now()+n*60000;exStart()};
 }
+function exSave(){S.exam={ids:ex.qs.map(q=>q.id),ans:ex.ans,i:ex.i,end:ex.end};save()}
+const QBY=Object.fromEntries([...D.A,...D.B].map(q=>[q.id,q]));
+function exStart(){ex.on=true;clearInterval(ex.t);ex.t=setInterval(tick,1000);exSave();examDraw()}
 function tick(){const ms=ex.end-Date.now();const el=$('#extimer');if(el){const s=Math.max(0,Math.ceil(ms/1000));el.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}if(ms<=0)examFinish()}
 function examDraw(){
+  exSave();
   const q=ex.qs[ex.i],isA=q.id[0]==='A',a=ex.ans[q.id];
   const opts=isA?`<div class="opts">${q.o.map((o,j)=>`<button class="opt ${a===j?'sel':''}" data-a="${j}" style="${a===j?'border-color:var(--b);background:var(--sel)':''}"><span class="k">${L[j].toUpperCase()}</span><span>${fmt(o)}</span><span></span></button>`).join('')}</div>`
     :`<div class="tf">${['False','True'].map((t,j)=>`<button class="opt" data-a="${j}" style="${a===j?'border-color:var(--b);background:var(--sel)':''}"><span>${t}</span></button>`).join('')}</div>`;
@@ -329,12 +336,17 @@ function examDraw(){
 }
 function examFinish(){
   if(!ex.on)return;clearInterval(ex.t);ex.on=false;
+  ex.qs.forEach(q=>{const c=q.id[0]==='A'?q.c:(q.c?1:0),a=ex.ans[q.id];S.a[q.id]={ok:a===c,n:((S.a[q.id]||{}).n||0)+1}});
+  const okc=ex.qs.filter(q=>ex.ans[q.id]===(q.id[0]==='A'?q.c:(q.c?1:0))).length;S.sim.push({d:Date.now(),n:ex.qs.length,p:okc/ex.qs.length});
+  delete S.exam;S.examLast={ids:ex.qs.map(q=>q.id),ans:ex.ans};save();renderStart();examResult();
+}
+function examResult(){
+  const L3=S.examLast;ex.qs=L3.ids.map(id=>QBY[id]).filter(Boolean);ex.ans=L3.ans;
   let ok=0;const rows=ex.qs.map((q,j)=>{const isA=q.id[0]==='A',c=isA?q.c:(q.c?1:0),a=ex.ans[q.id],good=a===c;if(good)ok++;
-    S.a[q.id]={ok:good,n:((S.a[q.id]||{}).n||0)+1};
     const show=v=>v===undefined?'none':isA?L[v]+') '+fmt(q.o[v]):(v?'True':'False');
     return `<div class="q" style="margin-top:12px;border-left:6px solid ${good?'var(--ok)':'var(--bad)'}"><div class="qmeta"><span class="tag">${q.id}</span><span class="verdict ${good?'ok':'bad'}">${good?'correct':'wrong'}</span></div><p class="qtext" style="font-size:17px">${fmt(q.q)}</p><p>Your answer: ${show(a)}${good?'':'<br>Correct: <b>'+show(c)+'</b>'}</p>${q.x?`<p class="note">${fmt(q.x)}</p>`:''}</div>`}).join('');
   const wl=ex.qs.filter(q=>{const c=q.id[0]==='A'?q.c:(q.c?1:0);return ex.ans[q.id]!==c}),wa=wl.filter(q=>q.id[0]==='A').length,wb=wl.length-wa;
-  const p=ok/ex.qs.length;S.sim.push({d:Date.now(),n:ex.qs.length,p});save();renderStart();
+  const p=ok/ex.qs.length;
   $('#exarea').innerHTML=`<div class="card"><div class="row sp"><div><span class="score">${ok}/${ex.qs.length}</span><p class="note">${Math.round(100*p)}% correct</p></div><button class="btn" id="exagain">New simulation</button></div><div class="meter" style="margin-top:12px"><i style="width:${100*p}%;background:var(--ok)"></i></div></div>${ok<ex.qs.length?`<div class="row" style="margin-top:14px">${wa?`<button class="btn ghost" data-exwrong="A">Practise the ${wa} wrong multiple choice</button>`:''}${wb?`<button class="btn ghost" data-exwrong="B">Practise the ${wb} wrong true/false</button>`:''}</div>`:''}<h3 style="margin-top:24px">Review</h3>${rows}`;
   ex.wrong=ex.qs.filter(q=>{const c=q.id[0]==='A'?q.c:(q.c?1:0);return ex.ans[q.id]!==c}).map(q=>q.id);
   $('#exagain').onclick=examSetup;
@@ -347,19 +359,25 @@ function confirmHand(open){const b=$('[data-ex=end]');if(b.dataset.sure)return t
 /* ---------- routing ---------- */
 const mc=trainer('A','#mcarea','#mcdots','#mcpool'),tf=trainer('B','#tfarea','#tfdots','#tfpool');
 const lists={};['C','D','E','F'].forEach(k=>lists[k]=cards(k));
+if(S.exam&&S.exam.ids){ex.qs=S.exam.ids.map(id=>QBY[id]).filter(Boolean);ex.ans=S.exam.ans||{};ex.i=S.exam.i||0;ex.end=S.exam.end;ex.on=true;if(Date.now()>=ex.end){examFinish()}else{ex.t=setInterval(tick,1000)}}
 const ROUTES={start:'start','multiple-choice':'mc','true-false':'tf','short-answer':'C',calculations:'D','open-questions':'E',concepts:'F',exam:'exam'};
 function route(){
   const h=(location.hash||'#start').slice(1),v=ROUTES[h]||'start';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   const cur=ROUTES[h]?h:'start';document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+cur)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(v==='start')renderStart();
-  if(v==='exam'&&!ex.on)examSetup();
+  if(v==='exam'&&!ex.on){S.examLast?examResult():examSetup()}
+  S.view=cur;save();
   window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{const v=ROUTES[(location.hash||'#start').slice(1)];if(e.metaKey||e.ctrlKey||e.altKey)return;const r=v==='mc'?mc.key(e):v==='tf'?tf.key(e):null;if(r)e.preventDefault()});
 $('#reset').onclick=e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Really delete all progress? Click again';return}S={a:{},r:{},sim:[]};save();location.reload()};
+if(!location.hash&&S.view&&S.view!=='start')history.replaceState(null,'','#'+S.view);
 route();
+if(ex.on&&ROUTES[(location.hash||'#start').slice(1)]==='exam')examDraw();
+{const v0=ROUTES[(location.hash||'#start').slice(1)]||'start',y=(S.scroll||{})[v0];if(y)requestAnimationFrame(()=>window.scrollTo(0,y));}
+let scT;addEventListener('scroll',()=>{clearTimeout(scT);scT=setTimeout(()=>{S.scroll=S.scroll||{};S.scroll[ROUTES[(location.hash||'#start').slice(1)]||'start']=Math.round(scrollY);save()},300)},{passive:true});
 }</script>
 </body>
 </html>
