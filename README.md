@@ -12,6 +12,7 @@ Interactive training site for the HSLU MSc module **Advances in Authentication a
 - **Retry rounds:** after a run, every question you got wrong is asked again (shuffled) in a new round, until all are right.
 - **Exam simulation:** random multiple choice and true/false questions against the clock, with a review at the end.
 - **Priority tags:** every question is tagged High (very likely exam question type), Medium (could come up) or Detail (specific facts, low priority). A priority filter (All / High only / High + medium) works in every section and in the exam simulation.
+- **Mind map:** all abbreviations from the Module Summary (FMR, FTAR, KDF, JWT, ANIA …) grouped by chapter, each with full name, meaning and formula. Clickable topics, search, works on mobile.
 
 Updated after the lecturer's e-mail of 11 Dec: calculator allowed, only simple calculations, history and law without details, day 10 case studies included.
 

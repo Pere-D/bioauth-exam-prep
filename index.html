@@ -28,7 +28,7 @@ p{margin:.4em 0 0}
 .brand{flex:none;font-weight:800;font-size:18px;text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .logo{width:26px;height:26px;border-radius:50%;border:5px solid var(--g);background:var(--bg)}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:999px;font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav a{flex:none;text-decoration:none;padding:10px 10px;border-radius:999px;font-weight:600;font-size:14.5px;min-height:44px;display:flex;align-items:center}
 nav a:hover{background:var(--panel)}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
 .view{display:none}
@@ -109,6 +109,28 @@ kbd{font:12px ui-monospace,monospace;border:1px solid var(--rule);border-bottom-
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
 th{font-size:14px;color:var(--mut);font-weight:600}
+.mmtools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.mmtools input{flex:1 1 220px}
+.mmsvg{width:100%;max-width:900px;display:block;margin:18px auto 0}
+.mmsvg text{font-family:Figtree,system-ui,sans-serif;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.mmsvg a{cursor:pointer}
+.mmsvg a:hover circle.tn,.mmsvg a:focus-visible circle.tn{stroke-width:6}
+.mmgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px;align-items:start}
+.br{background:var(--panel);border-radius:16px;padding:16px 18px;border-left:8px solid var(--c);scroll-margin-top:80px}
+.br.flash{box-shadow:0 0 0 3px var(--c)}
+.br h3{font-size:18px;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;font-weight:800;font-size:15px;min-height:38px;padding:5px 12px;border-radius:999px;border:2px solid var(--c);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-expanded=true]{background:var(--c);color:#fff}
+.chip:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+.defs{display:grid;gap:8px;margin-top:10px}
+.def{background:var(--bg);border:1px solid var(--rule);border-radius:12px;padding:10px 12px}
+.def b{font-size:16px}
+.def .full{color:var(--mut);font-weight:600}
+.def p{margin:.3em 0 0}
+.def code{display:block;margin-top:6px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);border-radius:8px;padding:6px 9px;white-space:pre-wrap}
+mark{background:color-mix(in srgb,var(--a) 45%,transparent);color:inherit;border-radius:3px}
+@media(max-width:800px){.mmgrid{grid-template-columns:minmax(0,1fr)}}
 .timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px}
 footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -119,7 +141,7 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 <header class="top"><div class="topin">
 <a class="brand" href="#start"><i class="logo" aria-hidden="true"></i><span>Bioauth Exam Prep</span></a>
 <nav id="nav" aria-label="Sections">
-<a href="#start">Start</a><a href="#multiple-choice">Multiple choice</a><a href="#true-false">True/false</a><a href="#short-answer">Short answer</a><a href="#calculations">Calculations</a><a href="#open-questions">Open questions</a><a href="#concepts">Concepts</a><a href="#exam">Exam simulation</a>
+<a href="#start">Start</a><a href="#multiple-choice">MC</a><a href="#true-false">True/false</a><a href="#short-answer">Short answer</a><a href="#calculations">Calculations</a><a href="#open-questions">Open questions</a><a href="#concepts">Concepts</a><a href="#exam">Exam sim</a><a href="#mind-map">Mind map</a>
 </nav></div></header>
 
 <main>
@@ -168,6 +190,14 @@ footer{border-top:1px solid var(--rule);color:var(--mut);font-size:14px}
 <section class="view" id="v-D"><div class="band"><div class="wrap narrow"><h2>Part D: Simple calculations</h2><p class="lead">Only simple calculations are expected, calculator allowed. A formula is enough for counting questions.</p><div class="ctl"></div><div class="list"></div></div></div></section>
 <section class="view" id="v-E"><div class="band"><div class="wrap narrow"><h2>Part E: Open questions</h2><p class="lead">Longer answers. Sketch your structure first, then compare with the model answer (key points).</p><div class="ctl"></div><div class="list"></div></div></div></section>
 <section class="view" id="v-F"><div class="band"><div class="wrap narrow"><h2>Part F: Concept questions</h2><p class="lead">No calculation, "explain why". Spread evenly over all topics, following the lecturer's advice that understanding is what counts.</p><div class="ctl"></div><div class="list"></div></div></div></section>
+
+<section class="view" id="v-mm"><div class="band"><div class="wrap">
+<h2>Mind map: abbreviations</h2>
+<p class="lead">All abbreviations from the Module Summary, sorted by chapter. Click a topic to jump to it, click an abbreviation to see what it stands for, what it means and its formula.</p>
+<div class="mmtools"><input type="search" id="mmq" placeholder="Search, e.g. FMR or entropy" aria-label="Search abbreviations"><button class="btn ghost sm" id="mmall">Expand all</button></div>
+<svg class="mmsvg" id="mmsvg" viewBox="0 0 900 560" role="img" aria-label="Mind map of the abbreviation topics"></svg>
+<div class="mmgrid" id="mmgrid"></div>
+</div></div></section>
 
 <section class="view" id="v-exam"><div class="band"><div class="wrap narrow">
 <h2>Exam simulation</h2>
@@ -368,11 +398,123 @@ $('#exarea').addEventListener('click',e=>{const w=e.target.closest('[data-exwron
   const j=e.target.closest('[data-exj]');if(j){ex.i=+j.dataset.exj;examDraw()}});
 function confirmHand(open){const b=$('[data-ex=end]');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent=open+' open. Hand in anyway?';return false}
 
+/* ---------- mind map ---------- */
+const MM=[
+{t:'1. Authentication basics',c:'var(--b)',i:[
+ {a:'MFA',f:'Multi-factor authentication',m:'Proof from at least two different factor categories (know, have, are). Two passwords are not MFA, because both are knowledge.'},
+ {a:'OTP',f:'One-time password / code',m:'A code valid for one login only, e.g. from an authenticator app or SMS. A possession factor. SMS codes can be phished in real time or redirected by SIM swapping.'},
+ {a:'SIM swap',f:'Subscriber Identity Module swap',m:'The attacker gets your phone number moved to his SIM card and receives your SMS codes. An attack on the possession factor.'},
+ {a:'DY',f:'Dolev-Yao attacker model',m:'The attacker controls the whole network: eavesdrop, intercept, modify, block, inject and replay messages. He cannot break good cryptography.'},
+ {a:'STRIDE',f:'Spoofing, Tampering, Repudiation, Information disclosure, Denial of service, Elevation of privilege',m:'A checklist of threat types for a threat model. Example for I: an error message reveals that a username exists. Each threat has a countermeasure (e.g. replay → nonces, timestamps).'},
+ {a:'MITM',f:'Man-in-the-middle',m:'An attacker sits between client and server and reads or changes messages (the T in STRIDE). Defence: TLS, signed or bound challenges.'},
+ {a:'TLS',f:'Transport Layer Security',m:'Encrypts and authenticates the connection between browser and server. A typical assumption in a threat model ("TLS works").'},
+ {a:'XSS',f:'Cross-site scripting',m:'Injected JavaScript runs in the victim\'s browser and can steal cookies. httpOnly cookies stop JavaScript from reading them, but do not stop replay of network messages.'},
+ {a:'SSO',f:'Single sign-on',m:'Log in once, then use many services without typing the password again. Kerberos is the classic example.'},
+ {a:'AS',f:'Authentication Server (Kerberos)',m:'Knows all user passwords. You log in once here and get a ticket-granting ticket (TGT).'},
+ {a:'TGT',f:'Ticket-granting ticket (Kerberos)',m:'Proof of your login at the AS. With it you ask the TGS for service tickets, without sending your password again.'},
+ {a:'TGS',f:'Ticket Granting Server (Kerberos)',m:'Shares secret keys with all application servers and issues service tickets for them. Timestamps protect against replay.'},
+ {a:'JWT',f:'JSON Web Token',m:'Token with three parts: header.payload.signature. Header and payload are only base64url-encoded, so anyone can read them: never put secrets inside. Pitfall: accepting alg: none (unsigned).',x:'header . payload . signature'},
+ {a:'HS256',f:'HMAC with SHA-256',m:'Symmetric JWT signature: issuer and verifier share one secret key, so every verifier could also create tokens.'},
+ {a:'RS256',f:'RSA signature with SHA-256',m:'Asymmetric JWT signature: only the issuer signs (private key), many servers verify with the public key and cannot forge tokens.'},
+ {a:'HMAC',f:'Hash-based message authentication code',m:'A keyed hash: proves integrity and origin for anyone who knows the shared secret key. Used in HS256 and PBKDF2-HMAC-SHA256.'}]},
+{t:'2. Password security',c:'var(--r)',i:[
+ {a:'PW',f:'Password',m:'Short form used in the storage formulas, e.g. (ID, H(PW)).'},
+ {a:'H(PW)',f:'Hash of the password',m:'Stored instead of the plaintext. Without salt, identical passwords give identical hashes, so one guess cracks all users with that password and rainbow tables work.',x:'(ID, H(PW))'},
+ {a:'S',f:'Salt',m:'A random, public value per user, hashed together with the password. Identical passwords get different hashes, rainbow tables become useless. It does not stop guessing one weak password.',x:'(ID, S, H(S | PW))'},
+ {a:'KDF',f:'Key derivation function',m:'Password hashing that is deliberately slow and resource-heavy, with salt and adjustable cost (PBKDF2, bcrypt, scrypt, Argon2). Makes every offline guess expensive.'},
+ {a:'PBKDF2',f:'Password-Based Key Derivation Function 2',m:'A KDF that repeats a hash (e.g. HMAC-SHA256) many times, e.g. 100,000 rounds. scrypt and Argon2 additionally need lots of memory.'},
+ {a:'SHA-256',f:'Secure Hash Algorithm, 256-bit output',m:'A fast cryptographic hash. Good for signatures, but too fast for password storage on its own (billions of guesses per second on a GPU).'},
+ {a:'MD5 / SHA-1',f:'Message Digest 5 / Secure Hash Algorithm 1',m:'Old fast hash functions; collisions have been found. Not suitable for passwords (Truefire case: unsalted MD5, about 93 % cracked).'},
+ {a:'GPU',f:'Graphics processing unit',m:'Hardware that computes billions of fast hashes per second. Memory-hard KDFs (scrypt, Argon2) slow it down.'},
+ {a:'CAPTCHA',f:'Completely Automated Public Turing test to tell Computers and Humans Apart',m:'An online defence against automated guessing. Useless offline, because offline guesses never touch the login page.'},
+ {a:'H',f:'Entropy (in bits)',m:'Size of the password space in bits (for uniformly random passwords). k more bits means 2^k times more passwords. Entropy says nothing about how people really choose.',x:'H = log2(n); with n = C^L: H = L · log2(C). log2(x) = ln(x) / ln(2)'},
+ {a:'n, C, L',f:'Number of passwords, characters per position, length',m:'Each of the L positions has C options independently. The course uses C = 94 (26 + 26 + 10 + 32).',x:'n = C^L'},
+ {a:'C(n,m)',f:'Binomial coefficient, "n choose m"',m:'Number of ways to choose m positions out of n when the order does not matter. Used for "exactly two digits".',x:'C(n,m) = n! / (m! · (n − m)!), e.g. C(8,2) = 28'},
+ {a:'prob(pw)',f:'Probability of a password (Markov model)',m:'Product of the learned character transition probabilities. The score is log(1/prob): less likely, less structured passwords score higher.',x:'score = log(1 / prob(pw)); prob("ADBC") = pA · pA,D · pD,B · pB,C'},
+ {a:'N, k',f:'Bloom filter: bit vector length, number of hash functions',m:'Each bad word sets k bits. A new password is rejected if all its k bits are 1. False positives are possible, false negatives never.'}]},
+{t:'3. Password habits',c:'var(--a)',i:[
+ {a:'7 ± 2',f:'Capacity of working memory',m:'People can hold about 7 ± 2 items, so they build chunks (names, years, words). That structure makes passwords predictable.'},
+ {a:'COMB',f:'Compilation Of Many Breaches',m:'A leaked dataset with 3.2 billion passwords, used in the MSc thesis on real password habits (with LastFM and MyFitnessPal).'}]},
+{t:'4. Biometrics intro',c:'var(--g)',i:[
+ {a:'ISO',f:'International Organization for Standardization',m:'Defines biometrics as "automated recognition of individuals based on their behavioural and biological characteristics". Also gives the guideline of about 12 mated minutiae.'},
+ {a:'1:1 / 1:N',f:'Verification / identification',m:'1:1 compares the probe only with the claimed identity\'s reference. 1:N searches the whole database ("who is this?").'},
+ {a:'AFIS',f:'Automated Fingerprint Identification System',m:'Automated fingerprint search systems used by police, based on the Henry classification adopted by the FBI.'}]},
+{t:'5. Biometric evaluation',c:'var(--p)',i:[
+ {a:'T',f:'Threshold',m:'Decision border for a score. Similarity: accept if s ≥ T. Distance: accept if d ≤ T. Moving T only trades FMR against FNMR.'},
+ {a:'FMR',f:'False match rate',m:'Share of impostor comparisons wrongly accepted. A stranger gets in: a security problem. For distance scores a higher T raises FMR.',x:'FMR = accepted impostor scores / all impostor scores'},
+ {a:'FNMR',f:'False non-match rate',m:'Share of genuine comparisons wrongly rejected. You yourself do not get in: a convenience problem.',x:'FNMR = rejected genuine scores / all genuine scores'},
+ {a:'FTCR',f:'Failure-to-capture rate',m:'Share of capture attempts that give no usable sample (finger too dry, blurred image).'},
+ {a:'FTXR',f:'Failure-to-extract rate',m:'The sample exists, but no template can be built from it (e.g. no minutiae found).'},
+ {a:'FTAR',f:'Failure-to-acquire rate',m:'The whole path from finger to comparable template fails: capture fails, or capture works and extraction fails.',x:'FTAR = FTCR + FTXR · (1 − FTCR)'},
+ {a:'FTER',f:'Failure-to-enrol rate',m:'Share of people who cannot be enrolled at all, e.g. manual workers with worn fingerprints.'},
+ {a:'FAR',f:'False accept rate',m:'System level (per transaction): an impostor must first be acquired and then match wrongly.',x:'FAR = FMR · (1 − FTAR)'},
+ {a:'FRR',f:'False reject rate',m:'System level: a genuine user is rejected if acquisition fails or the comparison is a false non-match. So FRR ≥ FNMR.',x:'FRR = FTAR + FNMR · (1 − FTAR)'},
+ {a:'DET',f:'Detection error trade-off curve',m:'Plots FMR against FNMR for all thresholds of one system. Each point is a threshold, each curve a system. Closer to the origin is better; curves can cross.'},
+ {a:'EER',f:'Equal error rate',m:'The point on the DET curve where FMR = FNMR. One number to compare systems.',x:'EER: FMR = FNMR'},
+ {a:'N, K, M',f:'Users, samples per user, samples used for the reference',m:'Determine how many scores an evaluation produces (all against all). There are many more impostor than genuine scores.',x:'genuine = N(K − M); impostor = (N − 1) · N · (K − M)'},
+ {a:'NFIQ',f:'NIST Fingerprint Image Quality',m:'A quality measure for fingerprint images (ISO/IEC 29794 covers sample quality). A quality score should predict recognition performance (fidelity and utility).'}]},
+{t:'6. Fingerprints',c:'var(--t)',i:[
+ {a:'TIR',f:'Total internal reflection',m:'Principle of optical sensors: where ridges touch the prism, the reflection is disturbed, so ridges appear dark.'},
+ {a:'cn',f:'Crossing number',m:'Concept only. Go round the 8 neighbours of a skeleton pixel and count value changes; half of that is cn. 1 = ridge ending, 2 = normal ridge, 3 = bifurcation.',x:'cn = ½ · Σ |P(i) − P(i+1)| over the 8 neighbours'},
+ {a:'Δ / core',f:'Delta and core',m:'Core: point of maximum ridge curvature (centre). Delta: where three ridge fields meet. Loop has 1 delta, whorl 2, arch 0.'}]},
+{t:'7. Face, privacy and security',c:'var(--r)',i:[
+ {a:'PCA',f:'Principal component analysis',m:'Concept only. Used by eigenfaces: finds the typical "patterns of difference" between faces. A face = average face + weighted mix of a few eigenfaces; the weights are the template.',x:'Ψ = (1/M) · Σ Ii (average face), Φi = Ii − Ψ'},
+ {a:'NIST',f:'National Institute of Standards and Technology (USA)',m:'Runs large face recognition tests, which show strongly reduced error rates since deep learning.'},
+ {a:'GDPR',f:'General Data Protection Regulation (EU)',m:'Biometric data is personal data. Art. 9: biometric data for unique identification is a special (sensitive) category. Recital 51: a photo is only biometric data when processed to identify someone.'},
+ {a:'CIP',f:'A bowel disease (the course uses only the abbreviation)',m:'Example of function creep: arches on many fingers occur in about 5 % of people but in 54 % of CIP patients, so fingerprints could reveal health data.'},
+ {a:'PAD',f:'Presentation attack detection',m:'Checks "is this a real, live presentation?" (photo, video, mask, fake finger), while recognition asks "is this the right person?". Too lenient: attacks pass; too strict: genuine users rejected.'}]},
+{t:'8. Behavioural biometrics',c:'var(--b)',i:[
+ {a:'KD',f:'Keystroke dynamics',m:'Recognising a person by typing rhythm. Basic features: duration and latency of keys.',x:'duration = release − press (same key); latency = next press − release'},
+ {a:'pp, rr, rp, pr',f:'Latency variants: press-press, release-release, release-press, press-release',m:'Different ways to measure the time between two keys. The standard latency is rp (release of one key to press of the next); it can be negative when keys overlap.'},
+ {a:'σ',f:'Standard deviation',m:'Stored per feature in the reference (with the mean). Scaled distances divide by σ, so consistent users are judged strictly and inconsistent ones more tolerantly.',x:'scaled Manhattan = Σ |xi − μi| / σi (concept only)'},
+ {a:'MD',f:'Mouse dynamics',m:'Recognising a person by mouse movement: direction, speed, click timing, distance, deviation from a straight line. Static login needs a designed task (PIN pad, maze).'}]},
+{t:'9. Continuous authentication',c:'var(--g)',i:[
+ {a:'CA',f:'Continuous authentication',m:'Checks the user after every single action during the session, using a trust level. Protects against session hijacking.'},
+ {a:'PA',f:'Periodic authentication',m:'Checks a block of m actions at a time (e.g. 500 keystrokes); measured with FMR/FNMR. An impostor can always do at least one block.'},
+ {a:'ANIA',f:'Average number of impostor actions',m:'Concept only. How many actions an impostor can do before lock-out. Should be low.'},
+ {a:'ANGA',f:'Average number of genuine actions',m:'Concept only. How many actions a genuine user can do before a false lock-out. Should be high. A stricter lock-out level lowers both ANIA and ANGA.'},
+ {a:'ML',f:'Machine learning',m:'A classifier separates genuine from impostor, so it needs data from both classes (except one-class models). A statistical model needs only the user\'s data.'}]},
+{t:'10. Behavioural analysis',c:'var(--a)',i:[
+ {a:'TP / FP / FN',f:'True positive / false positive / false negative',m:'TP: groomer correctly flagged. FP: innocent user flagged (false alarm). FN: groomer missed.'},
+ {a:'Precision',f:'Precision',m:'Of all flagged users, how many really are groomers. Low precision wastes moderators\' time.',x:'precision = TP / (TP + FP)'},
+ {a:'Recall',f:'Recall',m:'Of all groomers, how many were found. Low recall means groomers are missed.',x:'recall = TP / (TP + FN)'},
+ {a:'F1',f:'F1 score',m:'Combines precision and recall in one number. Used instead of FMR/FNMR because of class imbalance and subjective labels.',x:'F1 = 2 · precision · recall / (precision + recall)'},
+ {a:'DBSCAN',f:'Density-based spatial clustering of applications with noise',m:'An unsupervised clustering method (like k-means) for unlabelled data. In the graph study most users form a large normal cluster; small clusters hold the suspicious ones.'}]}
+];
+
+function mindmap(){
+  S.ui=S.ui||{};const U=S.ui.mm=Object.assign({open:[],q:''},S.ui.mm||{});
+  const svg=$('#mmsvg'),grid=$('#mmgrid'),qi=$('#mmq');qi.value=U.q;
+  const cx=450,cy=280,n=MM.length;let s='';
+  MM.forEach((b,j)=>{const ang=-Math.PI/2+j*2*Math.PI/n,x=cx+330*Math.cos(ang),y=cy+215*Math.sin(ang);b.x=x;b.y=y;
+    s+=`<path d="M${cx} ${cy} Q ${(cx+x)/2+(y-cy)*.12} ${(cy+y)/2-(x-cx)*.12} ${x} ${y}" fill="none" stroke="${b.c}" stroke-width="5" stroke-linecap="round" opacity=".55"/>`});
+  s+=`<circle cx="${cx}" cy="${cy}" r="74" fill="var(--ink)"/><text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="22" font-weight="800" fill="var(--bg)" style="stroke:none">Bioauth</text><text x="${cx}" y="${cy+20}" text-anchor="middle" font-size="16" fill="var(--bg)" style="stroke:none">abbreviations</text>`;
+  MM.forEach((b,j)=>{const words=b.t.replace(/^\d+\. /,'').split(' '),lines=[];let cur='';words.forEach(w=>{if((cur+' '+w).trim().length>14&&cur){lines.push(cur);cur=w}else cur=(cur+' '+w).trim()});lines.push(cur);
+    s+=`<a href="#mm-${j}" data-br="${j}" aria-label="${esc(b.t)}"><circle class="tn" cx="${b.x}" cy="${b.y}" r="57" fill="var(--bg)" stroke="${b.c}" stroke-width="4"/><text x="${b.x}" y="${b.y-6-(lines.length-1)*8}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${lines.map((l,k)=>`<tspan x="${b.x}" dy="${k?16:0}">${esc(l)}</tspan>`).join('')}</text><text x="${b.x}" y="${b.y+22+(lines.length-1)*8}" text-anchor="middle" font-size="12" fill="var(--mut)">${b.i.length} terms</text></a>`});
+  svg.innerHTML=s;
+  const hl=(t,q)=>{const e=esc(t);if(!q)return e;const i=e.toLowerCase().indexOf(esc(q).toLowerCase());return i<0?e:e.slice(0,i)+'<mark>'+e.slice(i,i+esc(q).length)+'</mark>'+e.slice(i+esc(q).length)};
+  function draw(){
+    const q=U.q.trim().toLowerCase();
+    grid.innerHTML=MM.map((b,j)=>{
+      const items=b.i.filter(it=>!q||(it.a+' '+it.f+' '+it.m+' '+(it.x||'')).toLowerCase().includes(q));
+      if(!items.length)return'';
+      const open=items.filter(it=>q||U.open.includes(it.a));
+      return `<div class="br" id="mm-${j}" style="--c:${b.c}"><h3>${esc(b.t)}</h3><div class="chips">${items.map(it=>`<button class="chip" data-a="${esc(it.a)}" aria-expanded="${!!(q||U.open.includes(it.a))}">${hl(it.a,q)}</button>`).join('')}</div>${open.length?`<div class="defs">${open.map(it=>`<div class="def"><b>${hl(it.a,q)}</b> <span class="full">${hl(it.f,q)}</span><p>${hl(it.m,q)}</p>${it.x?`<code>${hl(it.x,q)}</code>`:''}</div>`).join('')}</div>`:''}</div>`}).join('')||'<p class="note">Nothing found.</p>';
+    $('#mmall').textContent=U.open.length>=MM.reduce((a,b)=>a+b.i.length,0)?'Collapse all':'Expand all';
+  }
+  grid.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c||U.q)return;const a=c.dataset.a;U.open=U.open.includes(a)?U.open.filter(x=>x!==a):[...U.open,a];save();draw()});
+  svg.addEventListener('click',e=>{const a=e.target.closest('[data-br]');if(!a)return;e.preventDefault();const el=$('#mm-'+a.dataset.br);if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)});
+  qi.addEventListener('input',()=>{U.q=qi.value;save();draw()});
+  $('#mmall').onclick=()=>{const all=MM.flatMap(b=>b.i.map(it=>it.a));U.open=U.open.length>=all.length?[]:all;save();draw()};
+  draw();
+}
+mindmap();
+
 /* ---------- routing ---------- */
 const mc=trainer('A','#mcarea','#mcdots','#mcpool'),tf=trainer('B','#tfarea','#tfdots','#tfpool');
 const lists={};['C','D','E','F'].forEach(k=>lists[k]=cards(k));
 if(S.exam&&S.exam.ids){ex.qs=S.exam.ids.map(id=>QBY[id]).filter(Boolean);ex.ans=S.exam.ans||{};ex.i=S.exam.i||0;ex.end=S.exam.end;ex.on=true;if(Date.now()>=ex.end){examFinish()}else{ex.t=setInterval(tick,1000)}}
-const ROUTES={start:'start','multiple-choice':'mc','true-false':'tf','short-answer':'C',calculations:'D','open-questions':'E',concepts:'F',exam:'exam'};
+const ROUTES={start:'start','multiple-choice':'mc','true-false':'tf','short-answer':'C',calculations:'D','open-questions':'E',concepts:'F',exam:'exam','mind-map':'mm'};
 function route(){
   const h=(location.hash||'#start').slice(1),v=ROUTES[h]||'start';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
