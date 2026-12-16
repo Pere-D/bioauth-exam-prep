@@ -7,8 +7,9 @@ Interactive training site for the HSLU MSc module **Advances in Authentication a
 ## What's inside
 
 - **Multiple choice (68):** one correct answer each, checked instantly with a short reason. Filter by unanswered or wrong.
-- **True or false (51):** quick statements with the reason, playable with the arrow keys.
+- **True or false (81):** quick statements with the reason, playable with the arrow keys.
 - **Short answer (43), simple calculations (17), open questions (12), concept questions (50):** reveal the key points and rate yourself ("knew it" or "review again").
+- **Fill in the gaps (45):** type the missing technical term(s) directly into the sentence and check them instantly (tolerant with -ise/-ize and similar), part of the real exam format.
 - **Retry rounds:** after a run, every question you got wrong is asked again (shuffled) in a new round, until all are right.
 - **Exam simulation:** random multiple choice and true/false questions against the clock, with a review at the end.
 - **Priority tags:** every question is tagged High (very likely exam question type), Medium (could come up) or Detail (specific facts, low priority). A priority filter (All / High only / High + medium) works in every section and in the exam simulation.
